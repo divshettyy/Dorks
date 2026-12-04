@@ -18,7 +18,7 @@ Enter your target domain once — every dork updates instantly.
 |------|-------------|
 | [**Home**](https://divshettyy.github.io/Dorks/) | Landing page |
 | [**Google Dorks**](https://divshettyy.github.io/Dorks/Google.html) | 1000+ Google search operator dorks |
-| [**Shodan Dorks**](https://divshettyy.github.io/Dorks/Shodan.html) | 200+ Shodan queries |
+| [**Shodan Dorks**](https://divshettyy.github.io/Dorks/Shodan.html) | 50+ Shodan queries |
 
 ---
 
@@ -27,7 +27,7 @@ Enter your target domain once — every dork updates instantly.
 | File | Contents |
 |------|----------|
 | `Google.html` | Dork list pulled live from [TakSec/google-dorks-bug-bounty](https://github.com/TakSec/google-dorks-bug-bounty). Covers exposed docs, login portals, directory listings, config/backup files, cloud leaks, and more. Auto-substitutes your target domain into every query. |
-| `Shodan.html` | 200+ curated Shodan queries: exposed databases, webcams, IoT/ICS devices, remote-access panels, cloud storage, SSL misconfigs, and default credentials. Copy-to-clipboard on every card. |
+| `Shodan.html` | 50+ curated Shodan queries: exposed databases, webcams, IoT/ICS devices, remote-access panels, cloud storage, SSL misconfigs, and default credentials. Copy-to-clipboard on every card. |
 
 ### Google dork categories
 - Exposed files & documents

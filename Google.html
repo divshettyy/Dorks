@@ -45,8 +45,20 @@
     }
 
     .search-container {
-      margin: 40px 0;
+      margin: 40px 0 16px;
       text-align: center;
+    }
+
+    .filter-container {
+      margin: 0 0 32px;
+      text-align: center;
+    }
+
+    .status-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted-color);
+      padding: 24px;
     }
 
     label {
@@ -201,25 +213,29 @@
   <div class="nav-links">
     <a href="index.html">Home</a>
     <a href="Shodan.html">Shodan Dorks</a>
-    <a href="https://github.com/divshettyy/Dorks" target="_blank">GitHub</a>
+    <a href="https://github.com/divshettyy/Dorks" target="_blank" rel="noopener noreferrer">GitHub</a>
   </div>
 
   <div class="search-container">
     <label for="domainInput">Enter a domain:</label>
-    <input type="text" id="domainInput" placeholder="example.com" oninput="updateDomain()">
+    <input type="text" id="domainInput" placeholder="example.com" aria-describedby="tooltip" oninput="updateDomain()">
   </div>
 
-  <div id="tooltip" class="hidden">For multiple domains, separate by comma. e.g., example1.com, example2.com</div>
+  <div class="filter-container">
+    <input type="text" id="filterInput" placeholder="Filter dorks by keyword..." aria-label="Filter dorks" oninput="filterDorks()">
+  </div>
+
+  <div id="tooltip" role="tooltip" class="hidden">For multiple domains, separate by comma. e.g., example1.com, example2.com</div>
 
   <ul id="dorkList"></ul>
 
   <section>
     <h2>Additional Resources</h2>
     <ul class="link-list">
-      <li><a href="https://github.com/TakSec/google-dorks-bug-bounty/" target="_blank" rel="noopener">Google Dorks For Bug Bounty</a></li>
-      <li><a href="https://thegrayarea.tech/5-google-dorks-every-hacker-needs-to-know-fed21022a906" target="_blank" rel="noopener">5 Google Dorks Every Hacker Needs to Know</a></li>
-      <li><a href="https://infosecwriteups.com/uncover-hidden-gems-in-the-cloud-with-google-dorks-8621e56a329d" target="_blank" rel="noopener">Uncover Hidden Gems in the Cloud with Google Dorks</a></li>
-      <li><a href="https://infosecwriteups.com/10-google-dorks-for-sensitive-data-9454b09edc12" target="_blank" rel="noopener">10 Google Dorks for Sensitive Data</a></li>
+      <li><a href="https://github.com/TakSec/google-dorks-bug-bounty/" target="_blank" rel="noopener noreferrer">Google Dorks For Bug Bounty</a></li>
+      <li><a href="https://thegrayarea.tech/5-google-dorks-every-hacker-needs-to-know-fed21022a906" target="_blank" rel="noopener noreferrer">5 Google Dorks Every Hacker Needs to Know</a></li>
+      <li><a href="https://infosecwriteups.com/uncover-hidden-gems-in-the-cloud-with-google-dorks-8621e56a329d" target="_blank" rel="noopener noreferrer">Uncover Hidden Gems in the Cloud with Google Dorks</a></li>
+      <li><a href="https://infosecwriteups.com/10-google-dorks-for-sensitive-data-9454b09edc12" target="_blank" rel="noopener noreferrer">10 Google Dorks for Sensitive Data</a></li>
     </ul>
   </section>
 
@@ -227,42 +243,67 @@
     const domainInput = document.getElementById('domainInput');
     const tooltip = document.getElementById('tooltip');
 
-    domainInput.addEventListener('mouseover', function () {
+    function showTooltip() {
       tooltip.style.display = 'block';
       const rect = domainInput.getBoundingClientRect();
-      tooltip.style.left = rect.left + 'px';
+      tooltip.style.left = (rect.left + window.scrollX) + 'px';
       tooltip.style.top = (rect.top + rect.height + window.scrollY + 5) + 'px';
-    });
+    }
 
-    domainInput.addEventListener('mouseout', function () {
+    function hideTooltip() {
       tooltip.style.display = 'none';
+    }
+
+    domainInput.addEventListener('mouseover', showTooltip);
+    domainInput.addEventListener('focus', showTooltip);
+    domainInput.addEventListener('mouseout', function () {
+      if (document.activeElement !== domainInput) hideTooltip();
     });
+    domainInput.addEventListener('blur', hideTooltip);
 
     let originalDorks = [];
 
     async function fetchDorks() {
       const url = "https://raw.githubusercontent.com/TakSec/google-dorks-bug-bounty/main/README.md";
-      const response = await fetch(url);
-      const text = await response.text();
-
       const dorkList = document.getElementById("dorkList");
-      const regex = /(?:^### (.+)|```([^`]+)```)/gm;
-      let match;
-      let title = '';
-      let firstDork = true;
 
-      while ((match = regex.exec(text)) !== null) {
-        if (match[1]) {
-          title = match[1];
-        } else if (match[2]) {
-          const dork = match[2].trim();
-          originalDorks.push(dork);
-          const listItem = createDorkListItem(dork, title);
-          dorkList.appendChild(listItem);
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} ${response.statusText}`);
         }
-      }
+        const text = await response.text();
 
-      filterDorks();
+        const regex = /(?:^### (.+)|```([^`]+)```)/gm;
+        let match;
+        let title = '';
+
+        while ((match = regex.exec(text)) !== null) {
+          if (match[1]) {
+            title = match[1];
+          } else if (match[2]) {
+            const dork = match[2].trim();
+            originalDorks.push(dork);
+            const listItem = createDorkListItem(dork, title);
+            dorkList.appendChild(listItem);
+          }
+        }
+
+        filterDorks();
+      } catch (err) {
+        console.error("Failed to fetch dorks:", err);
+        const errItem = document.createElement("li");
+        errItem.className = "status-msg";
+        errItem.textContent = "Unable to load Google dorks right now. Please check your connection or visit ";
+        const fallbackLink = document.createElement("a");
+        fallbackLink.href = "https://github.com/TakSec/google-dorks-bug-bounty";
+        fallbackLink.target = "_blank";
+        fallbackLink.rel = "noopener noreferrer";
+        fallbackLink.textContent = "TakSec/google-dorks-bug-bounty";
+        errItem.appendChild(fallbackLink);
+        errItem.appendChild(document.createTextNode("."));
+        dorkList.appendChild(errItem);
+      }
     }
 
     let prevTitle = '';
@@ -271,6 +312,7 @@
       const googleLink = `https://www.google.com/search?q=${encodeURIComponent(dork)}`;
 
       const listItem = document.createElement("li");
+      listItem.dataset.category = (description || "").toLowerCase();
 
       if (description && description !== prevTitle) {
         const desc = document.createElement("p");
@@ -285,17 +327,19 @@
       link.textContent = dork;
       link.classList.add("dorkLink");
       link.target = "_blank";
+      link.rel = "noopener noreferrer";
 
       const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
       copyBtn.textContent = "Copy";
       copyBtn.className = "copy-btn";
       copyBtn.addEventListener("click", (e) => {
         e.preventDefault();
-        navigator.clipboard.writeText(dork).then(() => {
+        navigator.clipboard.writeText(link.textContent).then(() => {
           copyBtn.textContent = "Copied!";
           copyBtn.classList.add("copied");
           setTimeout(() => { copyBtn.textContent = "Copy"; copyBtn.classList.remove("copied"); }, 1500);
-        });
+        }).catch(() => {});
       });
 
       listItem.appendChild(link);
@@ -303,50 +347,59 @@
       return listItem;
     }
 
+    function substituteDomain(dork, domains) {
+      if (domains.length === 0) return dork;
+
+      const wrap = (parts) => (domains.length > 1 ? `(${parts})` : parts);
+      let updated = dork;
+
+      updated = updated.replace(/site:"?example(?:\[\.\]|\.)com"?/gi, () =>
+        wrap(domains.map(d => `site:${d}`).join(" | "))
+      );
+
+      updated = updated.replace(/intext:"example(?:\[\.\]|\.)com"/gi, () =>
+        wrap(domains.map(d => `intext:"${d}"`).join(" | "))
+      );
+
+      updated = updated.replace(/["']example(?:\[\.\]|\.)com["']/gi, () =>
+        wrap(domains.map(d => `"${d}"`).join(" | "))
+      );
+
+      updated = updated.replace(/example(?:\[\.\]|\.)com/gi, () =>
+        domains.length > 1 ? domains.join(" | ") : domains[0]
+      );
+
+      return updated;
+    }
+
     function updateDomain() {
-      const domainInput = document.getElementById("domainInput");
-      const domains = domainInput.value.split(",").map(domain => domain.trim());
-      if (domains.length === 0) return;
+      const domains = domainInput.value
+        .split(",")
+        .map(domain => domain.trim())
+        .filter(Boolean);
 
       const dorkLinks = document.querySelectorAll(".dorkLink");
       dorkLinks.forEach((link, index) => {
-        let originalDork = originalDorks[index];
-
-        if (originalDork.includes("Drupal")) return;
-
-        if (/site:"?example\[?\.\]?com"?/i.test(originalDork)) {
-          const joinedDomains = domains.map(d => `site:${d}`).join(" | ");
-          originalDork = originalDork.replace(/site:"?example\[?\.\]?com"?/gi, joinedDomains);
-        }
-        else if (/["']example\[?\.\]?com["']/i.test(originalDork)) {
-          const joinedDomains = domains.map(d => `"${d}"`).join(" | ");
-          originalDork = originalDork.replace(/["']example\[?\.\]?com["']/gi, joinedDomains);
-        }
-
-        const intextPattern = /intext:"example\.com"/gi;
-        if (intextPattern.test(originalDork)) {
-          const joinedDomains = domains.map(d => `intext:"${d}"`).join(" | ");
-          originalDork = originalDork.replace(intextPattern, joinedDomains);
-        }
-
-        if (originalDork.includes('intext:"')) {
-          const joinedDomains = domains.map((d, idx) => `intext:"${d}"`).join(" | ");
-          originalDork = originalDork.replace(/intext:"([^"]+)"/gi, joinedDomains);
-          originalDork = originalDork.replace(/ \| "([^"]+)"/gi, " | ");
-        }
-
-        const updatedLink = `https://www.google.com/search?q=${encodeURIComponent(originalDork)}`;
-        link.textContent = originalDork;
-        link.href = updatedLink;
+        const updatedDork = substituteDomain(originalDorks[index], domains);
+        link.textContent = updatedDork;
+        link.href = `https://www.google.com/search?q=${encodeURIComponent(updatedDork)}`;
       });
+
+      filterDorks();
     }
 
     function filterDorks() {
+      const filterInput = document.getElementById("filterInput");
+      const keyword = filterInput ? filterInput.value.trim().toLowerCase() : "";
       const dorkItems = document.querySelectorAll("#dorkList li");
       dorkItems.forEach(item => {
-        if (item.textContent.toLowerCase().includes("omit")) {
-          item.style.display = "none";
-        }
+        if (item.classList.contains("status-msg")) return;
+        const link = item.querySelector(".dorkLink");
+        const dorkText = link ? link.textContent.toLowerCase() : "";
+        const category = item.dataset.category || "";
+        const isOmitted = item.textContent.toLowerCase().includes("omit");
+        const matchesKeyword = !keyword || dorkText.includes(keyword) || category.includes(keyword);
+        item.style.display = (!isOmitted && matchesKeyword) ? "" : "none";
       });
     }
 

@@ -97,6 +97,8 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
+      display: flex;
+      flex-direction: column;
       transition: transform 0.15s, box-shadow 0.15s;
     }
     .dork-card:hover { transform: translateY(-3px); box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
@@ -113,7 +115,12 @@
       word-break: break-all;
       flex: 1;
     }
-    .btn-row { display: flex; gap: 6px; margin-top: 12px; }
+    .dork-desc {
+      font-size: 0.82em;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .btn-row { display: flex; gap: 6px; margin-top: auto; padding-top: 12px; }
     .btn {
       flex: 1;
       padding: 7px 10px;
@@ -161,7 +168,7 @@
   <nav>
     <a href="index.html">Home</a>
     <a href="Google.html">Google Dorks</a>
-    <a href="https://github.com/divshettyy/Dorks" target="_blank">GitHub</a>
+    <a href="https://github.com/divshettyy/Dorks" target="_blank" rel="noopener noreferrer">GitHub</a>
   </nav>
 
   <div class="search-wrap">
@@ -170,7 +177,7 @@
   </div>
 
   <div class="filter-search">
-    <input type="text" id="filterInput" placeholder="Filter dorks..." oninput="filterCards()">
+    <input type="text" id="filterInput" placeholder="Filter dorks..." aria-label="Filter dorks" oninput="filterCards()">
   </div>
 
   <div id="dorksContainer"></div>
@@ -257,44 +264,78 @@
 
     let currentTarget = '';
 
+    function buildQuery(rawQuery, target) {
+      if (!target) return rawQuery;
+      if (rawQuery.includes('target.com')) {
+        return rawQuery.replaceAll('target.com', target);
+      }
+      return `${rawQuery} ${target}`;
+    }
+
     function renderAll() {
       const container = document.getElementById('dorksContainer');
       container.innerHTML = '';
-      const filter = document.getElementById('filterInput').value.toLowerCase();
+      const filter = document.getElementById('filterInput').value.trim().toLowerCase();
 
       DORKS.forEach(section => {
-        const filtered = section.items.filter(d =>
-          !filter || d.q.toLowerCase().includes(filter) || d.desc.toLowerCase().includes(filter)
-        );
+        const filtered = section.items.filter(d => {
+          const query = buildQuery(d.q, currentTarget);
+          return !filter || query.toLowerCase().includes(filter) || d.desc.toLowerCase().includes(filter);
+        });
         if (filtered.length === 0) return;
 
         const title = document.createElement('div');
         title.className = 'section-title';
-        title.innerHTML = `${section.category} <span class="tag">${section.tag}</span>`;
+        title.appendChild(document.createTextNode(section.category + ' '));
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = section.tag;
+        title.appendChild(tag);
         container.appendChild(title);
 
         const grid = document.createElement('div');
         grid.className = 'dork-grid';
 
         filtered.forEach(d => {
-          const query = currentTarget
-            ? d.q.replace('target.com', currentTarget)
-            : d.q;
+          const query = buildQuery(d.q, currentTarget);
 
           const card = document.createElement('div');
           card.className = 'dork-card';
           card.dataset.q = query.toLowerCase();
           card.dataset.desc = d.desc.toLowerCase();
 
-          card.innerHTML = `
-            <div class="dork-top">
-              <code class="dork-query">${escHtml(query)}</code>
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-shodan" onclick="openShodan(${JSON.stringify(query)})">Search Shodan</button>
-              <button class="btn btn-copy" onclick="copyDork(this, ${JSON.stringify(query)})">Copy</button>
-            </div>
-          `;
+          const top = document.createElement('div');
+          top.className = 'dork-top';
+          const code = document.createElement('code');
+          code.className = 'dork-query';
+          code.textContent = query;
+          top.appendChild(code);
+
+          const desc = document.createElement('p');
+          desc.className = 'dork-desc';
+          desc.textContent = d.desc;
+
+          const btnRow = document.createElement('div');
+          btnRow.className = 'btn-row';
+
+          const shodanBtn = document.createElement('button');
+          shodanBtn.type = 'button';
+          shodanBtn.className = 'btn btn-shodan';
+          shodanBtn.textContent = 'Search Shodan';
+          shodanBtn.addEventListener('click', () => openShodan(query));
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'btn btn-copy';
+          copyBtn.textContent = 'Copy';
+          copyBtn.addEventListener('click', () => copyDork(copyBtn, query));
+
+          btnRow.appendChild(shodanBtn);
+          btnRow.appendChild(copyBtn);
+
+          card.appendChild(top);
+          card.appendChild(desc);
+          card.appendChild(btnRow);
           grid.appendChild(card);
         });
 
@@ -302,12 +343,8 @@
       });
     }
 
-    function escHtml(s) {
-      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-
     function openShodan(q) {
-      window.open('https://www.shodan.io/search?query=' + encodeURIComponent(q), '_blank');
+      window.open('https://www.shodan.io/search?query=' + encodeURIComponent(q), '_blank', 'noopener,noreferrer');
     }
 
     function copyDork(btn, q) {
@@ -315,7 +352,7 @@
         btn.textContent = 'Copied!';
         btn.classList.add('copied');
         setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1500);
-      });
+      }).catch(() => {});
     }
 
     function updateTarget() {
