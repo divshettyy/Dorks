@@ -306,6 +306,39 @@
       }
     }
 
+    // Extra Google dorks shipped with this repo (EXTRA-DORKS.md): only fenced blocks under "## Google" headings.
+    // One dork per line; a trailing "   # comment" is shown as the description, not part of the query.
+    async function fetchExtraDorks() {
+      const dorkList = document.getElementById("dorkList");
+      try {
+        const response = await fetch("EXTRA-DORKS.md");
+        if (!response.ok) return;
+        const text = await response.text();
+        let section = "";
+        let inGoogle = false;
+        let inFence = false;
+        for (const raw of text.split("\n")) {
+          const line = raw.replace(/\r$/, "");
+          if (line.startsWith("```")) { inFence = !inFence; continue; }
+          if (!inFence && line.startsWith("## ")) {
+            section = line.slice(3).trim();
+            inGoogle = /^Google/i.test(section);
+            continue;
+          }
+          if (!inFence || !inGoogle || !line.trim()) continue;
+          const parts = line.split(/\s{2,}#\s*/);
+          const dork = parts[0].trim();
+          if (!dork) continue;
+          const title = "Extra: " + section.replace(/^Google:\s*/i, "") + (parts[1] ? " (" + parts[1].trim() + ")" : "");
+          originalDorks.push(dork);
+          dorkList.appendChild(createDorkListItem(dork, title));
+        }
+        filterDorks();
+      } catch (err) {
+        console.error("Failed to load extra dorks:", err);
+      }
+    }
+
     let prevTitle = '';
 
     function createDorkListItem(dork, description) {
@@ -403,7 +436,7 @@
       });
     }
 
-    fetchDorks();
+    fetchDorks().then(fetchExtraDorks);
   </script>
 </body>
 </html>
