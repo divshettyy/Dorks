@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-05
+
+### Added
+- `EXTRA-DORKS.md`: parameter-class Google dorks, surface and index-of dorks, GitHub code-search patterns and urlscan queries.
+
 ## 2026-11-20
 
 ### Added

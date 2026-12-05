@@ -28,6 +28,7 @@ Enter your target domain once — every dork updates instantly.
 |------|----------|
 | `Google.html` | Dork list pulled live from [TakSec/google-dorks-bug-bounty](https://github.com/TakSec/google-dorks-bug-bounty). Covers exposed docs, login portals, directory listings, config/backup files, cloud leaks, and more. Auto-substitutes your target domain into every query. |
 | `Shodan.html` | 50+ curated Shodan queries: exposed databases, webcams, IoT/ICS devices, remote-access panels, cloud storage, SSL misconfigs, and default credentials. Copy-to-clipboard on every card. |
+| `EXTRA-DORKS.md` | Markdown reference: parameter-class dorks (XSS, SSRF, LFI, SQLi, redirect), surface dorks, index-of dorks, GitHub code-search and urlscan patterns. |
 
 ### Google dork categories
 - Exposed files & documents
