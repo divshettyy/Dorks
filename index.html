@@ -52,6 +52,11 @@
       transition: transform 0.2s, box-shadow 0.2s;
     }
     .card:hover { transform: translateY(-6px); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    @media (prefers-reduced-motion: reduce) {
+      .card { transition: none; }
+      .card:hover { transform: none; }
+    }
     .card-icon { font-size: 2.4em; margin-bottom: 14px; }
     .card-title { font-size: 1.2em; font-weight: 700; color: var(--text); margin-bottom: 8px; }
     .card-desc { font-size: 0.88em; color: var(--muted); line-height: 1.5; }
@@ -75,7 +80,7 @@
   </style>
 </head>
 <body>
-  <div class="hero">
+  <main class="hero">
     <div class="badge-row">
       <img src="https://img.shields.io/badge/Google_Dorks-1000%2B-34a853?style=flat-square&logo=google" alt="Google Dorks"/>
       <img src="https://img.shields.io/badge/Shodan_Dorks-50%2B-ff6b35?style=flat-square&logo=shodan" alt="Shodan Dorks"/>
@@ -108,7 +113,7 @@
       &nbsp;·&nbsp;
       <a href="https://github.com/divshettyy/Dorks/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contribute</a>
     </div>
-  </div>
+  </main>
 
   <footer>
     ⚠️ For authorized security research, bug bounty, and educational use only.<br>
