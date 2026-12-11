@@ -226,6 +226,7 @@
 
   <div id="tooltip" role="tooltip" class="hidden">For multiple domains, separate by comma. e.g., example1.com, example2.com</div>
 
+  <button type="button" id="loadCatalogue">Load catalogue from GitHub</button>
   <ul id="dorkList"></ul>
 
   <section>
@@ -402,7 +403,10 @@
       });
     }
 
-    fetchDorks();
+    document.getElementById("loadCatalogue").addEventListener("click", async function () {
+      this.disabled = true;
+      try { await fetchDorks(); } finally { this.disabled = false; }
+    });
   </script>
 </body>
 </html>
