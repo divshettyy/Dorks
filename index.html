@@ -10,7 +10,6 @@
   <meta property="og:type" content="website"/>
   <meta property="og:url" content="https://divshettyy.github.io/Dorks/"/>
   <meta name="twitter:card" content="summary"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0d1117; --card: #161b22; --border: #30363d;
@@ -19,7 +18,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -31,8 +30,6 @@
       text-align: center;
     }
     .hero { max-width: 700px; }
-    .badge-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
-    .badge-row img { height: 20px; }
     h1 {
       font-size: 3em;
       background: linear-gradient(135deg, var(--google), var(--accent), var(--shodan));
@@ -81,13 +78,6 @@
 </head>
 <body>
   <main class="hero">
-    <div class="badge-row">
-      <img src="https://img.shields.io/badge/Google_Dorks-1000%2B-34a853?style=flat-square&logo=google" alt="Google Dorks"/>
-      <img src="https://img.shields.io/badge/Shodan_Dorks-50%2B-ff6b35?style=flat-square&logo=shodan" alt="Shodan Dorks"/>
-      <img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square" alt="MIT"/>
-      <img src="https://img.shields.io/github/last-commit/divshettyy/Dorks?style=flat-square" alt="Last Commit"/>
-    </div>
-
     <h1>🔍 Dorks</h1>
     <p class="subtitle">
       Curated <strong>Google</strong> and <strong>Shodan</strong> dork cheat-sheets for<br>
