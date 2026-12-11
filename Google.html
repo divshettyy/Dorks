@@ -405,6 +405,7 @@
 
     document.getElementById("loadCatalogue").addEventListener("click", async function () {
       this.disabled = true;
+      document.getElementById("dorkList").replaceChildren();
       try { await fetchDorks(); } finally { this.disabled = false; }
     });
   </script>

@@ -33,6 +33,17 @@ def main():
                     page.goto(f"{origin}/{name}", wait_until="networkidle")
                     expect(page.locator("body")).to_be_visible()
                     assert not external, (name, external)
+                    if name == "Google.html":
+                        source = "https://raw.githubusercontent.com/TakSec/google-dorks-bug-bounty/main/README.md"
+                        page.route(source, lambda route: route.fulfill(
+                            status=200, content_type="text/plain",
+                            headers={"Access-Control-Allow-Origin": "*"},
+                            body="### Example\\n```Example text```",
+                        ))
+                        for _ in range(2):
+                            page.get_by_role("button", name="Load catalogue from GitHub").click()
+                            expect(page.locator("#dorkList li")).to_have_count(1)
+                            expect(page.locator("#dorkList")).to_contain_text("Example text")
                     page.close()
                 browser.close()
         finally:
