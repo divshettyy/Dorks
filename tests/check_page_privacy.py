@@ -38,7 +38,7 @@ def main():
                         page.route(source, lambda route: route.fulfill(
                             status=200, content_type="text/plain",
                             headers={"Access-Control-Allow-Origin": "*"},
-                            body="### Example\\n```Example text```",
+                            body="### Example\n```Example text```",
                         ))
                         for _ in range(2):
                             page.get_by_role("button", name="Load catalogue from GitHub").click()
