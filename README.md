@@ -1,4 +1,4 @@
-# 🔍 Dorks
+# Dorks
 
 [![GitHub Pages](https://img.shields.io/badge/demo-live-brightgreen?logo=github)](https://divshettyy.github.io/Dorks/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -12,7 +12,7 @@ Enter your target domain once — every dork updates instantly.
 
 ---
 
-## 🌐 Live Pages
+## Live Pages
 
 | Page | Description |
 |------|-------------|
@@ -22,7 +22,7 @@ Enter your target domain once — every dork updates instantly.
 
 ---
 
-## 📋 What's inside
+## What's inside
 
 | File | Contents |
 |------|----------|
@@ -51,7 +51,7 @@ Enter your target domain once — every dork updates instantly.
 
 ---
 
-## 🚀 Usage
+## Usage
 
 1. Open the [live page](https://divshettyy.github.io/Dorks/)
 2. Click **Google Dorks** or **Shodan Dorks**
@@ -61,14 +61,14 @@ Enter your target domain once — every dork updates instantly.
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Found a dead dork, a better query, or want to add a new category?  
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to submit — PRs are welcome.
 
 ---
 
-## ⚠️ Responsible use
+## Responsible use
 
 These queries are for **authorized security testing, research, and education only**.  
 Only probe systems you own or have explicit written permission to test.  
