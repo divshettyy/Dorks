@@ -6,7 +6,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/divshettyy/Dorks)](https://github.com/divshettyy/Dorks/commits/main)
 [![Stars](https://img.shields.io/github/stars/divshettyy/Dorks?style=social)](https://github.com/divshettyy/Dorks/stargazers)
 
-**1000+ Google and Shodan dorks for recon, OSINT, and bug bounty hunting.**  
+**56 curated Shodan dorks in-repo, plus a Google dork catalogue loaded on click from TakSec/google-dorks-bug-bounty (0 Google dorks stored here; upstream had 45 query blocks on 2026-12-26 and can change) — for authorized recon/OSINT.**  
 Categorized · Searchable · Copy-to-clipboard · Served live via GitHub Pages.  
 Enter your target domain once — every dork updates instantly.
 
@@ -17,7 +17,7 @@ Enter your target domain once — every dork updates instantly.
 | Page | Description |
 |------|-------------|
 | [**Home**](https://divshettyy.github.io/Dorks/) | Landing page |
-| [**Google Dorks**](https://divshettyy.github.io/Dorks/Google.html) | 1000+ Google search operator dorks |
+| [**Google Dorks**](https://divshettyy.github.io/Dorks/Google.html) | Google catalogue fetched on click from TakSec (not stored in this repo) |
 | [**Shodan Dorks**](https://divshettyy.github.io/Dorks/Shodan.html) | 50+ Shodan queries |
 
 ---
