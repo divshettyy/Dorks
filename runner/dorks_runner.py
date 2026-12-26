@@ -191,6 +191,24 @@ def run(target, *, authorized=False, fetcher=default_fetcher, env=None,
     return results
 
 
+def counts(results):
+    return {"found": sum(1 for r in results if r.hits),
+            "no_result": sum(1 for r in results
+                             if not r.hits and not r.error and not r.skipped),
+            "errors": sum(1 for r in results if r.error),
+            "skipped": sum(1 for r in results if r.skipped)}
+
+
+def payload(target, results):
+    """JSON shape the web UI renders: hits-only cards + No result summary.
+    Keys never appear here -- only check metadata, hits, error/skipped text."""
+    return {"target": target, "summary": summarise(results),
+            "counts": counts(results),
+            "results": [{"check": asdict(r.check), "hits": r.hits,
+                         "error": r.error, "skipped": r.skipped}
+                        for r in results]}
+
+
 def summarise(results):
     found = sum(1 for r in results if r.hits)
     empty = sum(1 for r in results if not r.hits and not r.error and not r.skipped)
@@ -236,10 +254,89 @@ def render_csv(results):
     return buf.getvalue()
 
 
+
+def make_server(port=8765, fetcher=default_fetcher, env=None):
+    """Localhost-only UI server: serves ../index.html and POST /api/run.
+
+    This is the automated mode the Pages UI wires to. Pages itself stays
+    static (no keys, no backend); here keys come from the environment and
+    are never returned. Binds 127.0.0.1 only.
+    """
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    index = Path(__file__).resolve().parents[1] / "index.html"
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def _json(self, code, obj):
+            body = json.dumps(obj).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path in ("/", "/index.html"):
+                body = index.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(body)
+            elif self.path == "/api/checks":
+                self._json(200, {"checks": [asdict(c) for c in CHECKS]})
+            else:
+                self._json(404, {"error": "not found"})
+
+        def do_POST(self):
+            if self.path != "/api/run":
+                return self._json(404, {"error": "not found"})
+            try:
+                length = min(int(self.headers.get("Content-Length") or 0), 65536)
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except (ValueError, TypeError):
+                return self._json(400, {"error": "invalid JSON body"})
+            if data.get("authorized") is not True:
+                return self._json(403, {"error": "confirm scope/authorization "
+                                        "first (authorized: true)"})
+            wanted = data.get("checks") or [c.id for c in CHECKS]
+            checks = [c for c in CHECKS if c.id in wanted]
+            if len(checks) != len(set(wanted)):
+                return self._json(400, {"error": "unknown check id"})
+            try:
+                target = validate_target(data.get("target") or "")
+                results = run(target, authorized=True, fetcher=fetcher,
+                              env=env, checks=checks)
+            except ValueError as e:
+                return self._json(400, {"error": str(e)})
+            self._json(200, payload(target, results))
+
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+
+
+def serve(port=8765):
+    server = make_server(port)
+    print(f"Dorks runner UI at http://127.0.0.1:{port}/ (Ctrl+C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="dorks-runner",
                                 description="One target in, only hits out (official APIs / keyless indexes).")
-    p.add_argument("target", help="Bare domain, e.g. example.com")
+    p.add_argument("target", nargs="?", help="Bare domain, e.g. example.com")
+    p.add_argument("--serve", action="store_true",
+                   help="Serve the web UI + /api/run on 127.0.0.1 (automated mode)")
+    p.add_argument("--port", type=int, default=8765)
     p.add_argument("--i-am-authorized", action="store_true",
                    help="Attest you own / have written permission to recon this target")
     p.add_argument("--dry-run", action="store_true", help="Print the plan; make no requests")
@@ -248,6 +345,10 @@ def main(argv=None):
     p.add_argument("--cache-dir", help="Cache results per target+check (24h TTL)")
     p.add_argument("--workers", type=int, default=4)
     args = p.parse_args(argv)
+    if args.serve:
+        return serve(args.port)
+    if not args.target:
+        p.error("target is required unless --serve")
     try:
         target = validate_target(args.target)
     except ValueError as e:
@@ -264,10 +365,7 @@ def main(argv=None):
         return 2
     results = run(target, authorized=True, cache_dir=args.cache_dir, workers=args.workers)
     if args.format == "json":
-        print(json.dumps({"target": target, "summary": summarise(results),
-                          "results": [{"check": asdict(r.check), "hits": r.hits,
-                                       "error": r.error, "skipped": r.skipped}
-                                      for r in results]}, indent=2))
+        print(json.dumps(payload(target, results), indent=2))
     elif args.format == "md":
         print(render_markdown(target, results))
     elif args.format == "csv":

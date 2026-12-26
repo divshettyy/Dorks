@@ -1,8 +1,9 @@
-# Dorks runner (automated mode, MVP)
+# Dorks runner (automated mode)
 
 One target in, only hits out. Local Python (stdlib only, no install):
 
 ```bash
+python3 runner/dorks_runner.py --serve                        # web UI + /api/run on 127.0.0.1:8765
 python3 runner/dorks_runner.py example.com --dry-run          # plan, no requests
 python3 runner/dorks_runner.py <your-domain> --i-am-authorized
 python3 runner/dorks_runner.py <your-domain> --i-am-authorized --format md --cache-dir .cache
@@ -31,12 +32,19 @@ python3 runner/dorks_runner.py <your-domain> --i-am-authorized --format md --cac
 - **Tests:** `python3 tests/test_runner.py` — mocked HTTP, fictional
   `example.com`, zero live requests.
 
-## Clean UI note (next step, not in MVP)
+## Web UI (Pages + local runner)
 
-Serve the same runner locally behind one screen: single target input +
-one Go button, engine/category filters as quiet chips, live progress bar
-with cancel, results as spacious hit cards grouped by category
-(sensitive endpoints first), severity/noise colour dots, dark theme with
-one accent colour, generous whitespace, designed empty/loading/error
-states, responsive + keyboard/screen-reader accessible. No walls of
-text, no zero-result cards — the summary line carries the empties.
+`index.html` is the clean futuristic UI: one target input, one Go button,
+check chips, authorization checkbox, progress bar with Cancel, hits-only
+cards grouped with sensitive files first, noise dots, and one summary line
+`Found: X checks · No result: Y checks · Errors: Z · Skipped (no key): W`
+with an expandable no-result list. Export hits as Markdown/JSON/CSV.
+Designed empty/loading/error states, responsive, keyboard/screen-reader
+accessible, no third-party requests on load.
+
+Architecture honesty: GitHub Pages is static, so pressing Go there shows a
+designed error telling you to start the local runner. With
+`python3 runner/dorks_runner.py --serve`, the same page is served on
+127.0.0.1 and Go posts to `/api/run` (authorization required, selected
+check ids validated, keys from environment only and never returned).
+Manual Google/Shodan cheat-sheets work in both modes.
